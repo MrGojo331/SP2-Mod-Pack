@@ -1,0 +1,62 @@
+<Project>
+  <!-- Your own settings, such as GameDir (not in the repository) -->
+  <Import Project="Local.props" Condition="Exists('$(MSBuildThisFileDirectory)Local.props')" />
+  <!-- Shared settings for every mod in the pack. Each mod's .csproj sets AssemblyName, ModId and ModFolder, then imports this. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>SP2Avionics</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Privacy: no debug-symbol path (it would carry this PC's user name and folders) in the published files -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
+    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <Authors>SP2 Mod Pack</Authors>
+    <!-- Override with: dotnet build -p:GameDir="D:\path\to\SimplePlanes 2" -->
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\SimplePlanes 2</GameDir>
+    <Managed>$(GameDir)\SimplePlanes 2_Data\Managed</Managed>
+    <BepInExCore>$(GameDir)\BepInEx\core</BepInExCore>
+    <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <!-- dist\stage\<ModId>\ holds exactly what the installer puts in the game folder -->
+    <StageDir>$(RepoRoot)dist\stage\$(ModId)\BepInEx\plugins\$(ModFolder)\</StageDir>
+    <!-- Unfinished mods set Stage=false so they never reach the installer -->
+    <Stage Condition="'$(Stage)' == ''">true</Stage>
+    <!-- Also copy straight into your own game while developing. The installer build turns this off. -->
+    <DeployToGame Condition="'$(DeployToGame)' == ''">true</DeployToGame>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx"><HintPath>$(BepInExCore)\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(BepInExCore)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Game"><HintPath>$(Managed)\Game.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(Managed)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(Managed)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(Managed)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(Managed)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(Managed)\UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ParticleSystemModule"><HintPath>$(Managed)\UnityEngine.ParticleSystemModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(Managed)\UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(Managed)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(Managed)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Jundroo.Packages"><HintPath>$(Managed)\Jundroo.Packages.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Rewired_Core"><HintPath>$(Managed)\Rewired_Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.JSONSerializeModule"><HintPath>$(Managed)\UnityEngine.JSONSerializeModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FishNet.Runtime"><HintPath>$(Managed)\FishNet.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.InputSystem"><HintPath>$(Managed)\Unity.InputSystem.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ModId)' != 'core'">
+    <ProjectReference Include="$(RepoRoot)Core\SP2ModCore.csproj"><Private>false</Private></ProjectReference>
+  </ItemGroup>
+
+  <Target Name="StageAndDeploy" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(StageDir)" Condition="'$(Stage)' == 'true'" />
+    <Copy SourceFiles="README.md" DestinationFiles="$(StageDir)README.md" Condition="'$(Stage)' == 'true' and Exists('README.md')" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)\BepInEx\plugins\$(ModFolder)" Condition="'$(DeployToGame)' == 'true' and Exists('$(GameDir)\BepInEx\plugins')" ContinueOnError="true" />
+  </Target>
+</Project>

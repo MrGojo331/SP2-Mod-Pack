@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>SP2Vapor</AssemblyName>
+    <ModId>vapor</ModId>
+    <ModFolder>SP2Vapor</ModFolder>
+    <Version>0.10.2</Version>
+  </PropertyGroup>
+  <Import Project="..\Mods.props" />
+</Project>

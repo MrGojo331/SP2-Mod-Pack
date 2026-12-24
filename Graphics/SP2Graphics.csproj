@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>SP2Graphics</AssemblyName>
+    <ModId>graphics</ModId>
+    <ModFolder>SP2Graphics</ModFolder>
+    <Version>0.2.1</Version>
+  </PropertyGroup>
+  <Import Project="..\Mods.props" />
+  <ItemGroup>
+    <Reference Include="Jundroo.Common"><HintPath>$(Managed)\Jundroo.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.RenderPipelines.Core.Runtime"><HintPath>$(Managed)\Unity.RenderPipelines.Core.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.RenderPipelines.Universal.Runtime"><HintPath>$(Managed)\Unity.RenderPipelines.Universal.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="HBAO.Universal.Runtime"><HintPath>$(Managed)\HBAO.Universal.Runtime.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

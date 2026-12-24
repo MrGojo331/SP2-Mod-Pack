@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Builds every public mod, packs each one (plus BepInEx) into a zip embedded in this one .exe.
+    Build with:  dotnet build Installer -c Release      Output: dist\SP2ModPack-Setup-<version>.exe
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>SP2ModPack-Setup</AssemblyName>
+    <RootNamespace>SP2ModPackSetup</RootNamespace>
+    <Version>1.2.0</Version>
+    <Product>SP2 Mod Pack</Product>
+    <AssemblyTitle>SP2 Mod Pack Setup</AssemblyTitle>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Privacy: no debug-symbol path (it would carry this PC's user name and folders) in the published files -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
+    <RepoRoot>$(MSBuildThisFileDirectory)..\</RepoRoot>
+    <PayloadDir>$(MSBuildThisFileDirectory)obj\payload\</PayloadDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+
+  <!-- the public mods: ModId must match the installer's component ids -->
+  <ItemGroup>
+    <ModProject Include="$(RepoRoot)Core\SP2ModCore.csproj" ModId="core" />
+    <ModProject Include="$(RepoRoot)Avionics\SP2Avionics.csproj" ModId="avionics" />
+    <ModProject Include="$(RepoRoot)Refuel\SP2AirRefuel.csproj" ModId="refuel" />
+    <ModProject Include="$(RepoRoot)MissionTools\SP2MissionTools.csproj" ModId="missiontools" />
+    <ModProject Include="$(RepoRoot)Vapor\SP2Vapor.csproj" ModId="vapor" />
+    <ModProject Include="$(RepoRoot)Graphics\SP2Graphics.csproj" ModId="graphics" />
+  </ItemGroup>
+
+  <Target Name="BuildPayload" BeforeTargets="BeforeBuild">
+    <RemoveDir Directories="$(RepoRoot)dist\stage;$(PayloadDir)" />
+    <MSBuild Projects="@(ModProject)" Targets="Restore" Properties="Configuration=Release;DeployToGame=false;_PayloadRestore=1" />
+    <MSBuild Projects="@(ModProject)" Targets="Build" Properties="Configuration=Release;DeployToGame=false" />
+    <MakeDir Directories="$(PayloadDir)" />
+    <ZipDirectory SourceDirectory="$(RepoRoot)dist\stage\%(ModProject.ModId)" DestinationFile="$(PayloadDir)%(ModProject.ModId).zip" Overwrite="true" />
+    <ZipDirectory SourceDirectory="$(MSBuildThisFileDirectory)ThirdParty\BepInEx" DestinationFile="$(PayloadDir)bepinex.zip" Overwrite="true" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(PayloadDir)%(ModProject.ModId).zip" LogicalName="payload.%(ModProject.ModId).zip" />
+      <EmbeddedResource Include="$(PayloadDir)bepinex.zip" LogicalName="payload.bepinex.zip" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CopySetupToDist" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(RepoRoot)dist\SP2ModPack-Setup-$(Version).exe" />
+    <Message Importance="high" Text="Installer: $(RepoRoot)dist\SP2ModPack-Setup-$(Version).exe" />
+  </Target>
+</Project>

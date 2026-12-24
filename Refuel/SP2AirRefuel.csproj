@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>SP2AirRefuel</AssemblyName>
+    <ModId>refuel</ModId>
+    <ModFolder>SP2AirRefuel</ModFolder>
+  </PropertyGroup>
+  <Import Project="..\Mods.props" />
+  <ItemGroup>
+    <EmbeddedResource Include="Craft\__sp2avBoomTanker__.xml" LogicalName="SP2Avionics.BoomTanker.xml" />
+  </ItemGroup>
+</Project>

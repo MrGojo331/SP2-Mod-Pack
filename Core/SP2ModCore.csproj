@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>SP2ModCore</AssemblyName>
+    <ModId>core</ModId>
+    <ModFolder>SP2ModCore</ModFolder>
+    <InformationalVersion>1.2.2</InformationalVersion> <!-- shown by the installer; keep equal to the plugin's Version -->
+  </PropertyGroup>
+  <Import Project="..\Mods.props" />
+  <ItemGroup>
+    <Reference Include="UnityEngine.AnimationModule"><HintPath>$(Managed)\UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
