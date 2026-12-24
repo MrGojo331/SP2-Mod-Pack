@@ -24,7 +24,7 @@ They work with stock and custom jets, and they are for **single-player only**: t
 You need SimplePlanes 2 on Windows. The installer adds the mod loader (BepInEx 5) for you if you don't have it.
 
 1. **Close SimplePlanes 2.**
-2. Download **SP2ModPack-Setup-1.2.0.exe** from the [latest release](https://github.com/MrGojo331/SP2-Mod-Pack/releases/latest).
+2. Download **SP2ModPack-Setup-1.2.1.exe** from the [latest release](https://github.com/MrGojo331/SP2-Mod-Pack/releases/latest).
 3. Run it. It finds the game in your Steam libraries; if it doesn't, press **Browse** and pick the folder that holds `SimplePlanes 2.exe`.
 4. Tick the mods you want. Graphics and Vapour are experimental, so they start unticked.
 5. Press **Install**, then start the game.
@@ -35,7 +35,7 @@ You need SimplePlanes 2 on Windows. The installer adds the mod loader (BepInEx 5
 
 ### Manual install
 1. Install [BepInEx 5 (x64)](https://github.com/BepInEx/BepInEx/releases) into the game folder, and run the game once.
-2. Download **SP2ModPack-1.2.0-manual.zip** from the [latest release](https://github.com/MrGojo331/SP2-Mod-Pack/releases/latest) and unzip it into the game folder, so its `BepInEx` folder merges with yours.
+2. Download **SP2ModPack-1.2.1-manual.zip** from the [latest release](https://github.com/MrGojo331/SP2-Mod-Pack/releases/latest) and unzip it into the game folder, so its `BepInEx` folder merges with yours.
 3. In `BepInEx/plugins`, delete the folders of any mods you don't want (`SP2Graphics` and `SP2Vapor` are the experimental ones). Keep `SP2ModCore`.
 
 ## A closer look
@@ -90,7 +90,26 @@ To change a key or any other setting, close the game and edit the mod's file in 
 - **A game update broke something:** the mods hook into the game, so an update can break them until they are updated too. Unticking a mod in the installer removes it.
 - **Anything else:** [open an issue](https://github.com/MrGojo331/SP2-Mod-Pack/issues) and say what you did, which jet you flew and which mods you have. Attaching `BepInEx/LogOutput.log` helps a lot, but check it for anything private first, such as folder names with your name in them.
 
+## Known bugs
+- **New in 1.2.1, barely tested:** the single-player lock hasn't been tried in a real online session yet, and the wingman takeoff fix hasn't had much flying. Please report it if a mod stays on online, or if wingmen still crash.
+- **Vapour** (experimental): on some jets the cone, wing clouds or trails sit in the wrong place or look too thin.
+- **Graphics** (experimental): only tried on one PC so far. FSR upscaling and the sun flare have had the least testing.
+- **Backspace does two things in the wingman radio menu:** it goes back a step and also opens the Graphics window, if you have both mods. To avoid it, change `OpenKey` in `sp2.graphics.cfg`.
+- **Custom jets:** not every craft has been tried. On some, the HUD or cockpit screen pages may be missing or out of place.
+- **SAM radar and FLIR** are new and still being tuned. FLIR heat is an estimate, because the game has no real temperatures.
+- **Refuelling autopilot:** it can wobble or need more than one try on some jets. Lowering `Gain` in `sp2.refuel.cfg` helps with wobble.
+- **Lots of AI jets** slow the game down and can crash it. The spawner stops at 24 (`MaxAircraft` in `sp2.missiontools.cfg`); lower it if you have trouble.
+- **Changing your loadout in flight** works in sandbox levels only.
+
+Found another one? [Open an issue](https://github.com/MrGojo331/SP2-Mod-Pack/issues).
+
 ## What's new
+### 1.2.1
+- **Single-player only, properly:** every mod except SP2 Graphics now switches off in any online session, whether you host or join, even if you're alone in the lobby. Before, some parts (stealth, jamming, missile changes) could keep working online. If a session goes online while you fly, spawned jets and units are removed and cheats are switched off.
+- **Fixed: wingmen crashed when you spawned them from the runway.** They now start overhead, circle, and join you after takeoff. When you land, they go back to circling.
+- "Orbit here" and spawned aircraft keep clear of hills.
+- Added a list of known bugs.
+
 ### 1.2.0
 - **SP2 Graphics** (new, experimental, unticked in the installer): Backspace opens a window with picture settings, ready-made looks and FSR upscaling.
 - **SP2 Vapour** (still experimental, unticked in the installer): redone with the game's own smoke plume, for a cone near Mach 1, clouds over the wings and wingtip trails.

@@ -11,7 +11,7 @@
     <Nullable>disable</Nullable>
     <AssemblyName>SP2ModPack-Setup</AssemblyName>
     <RootNamespace>SP2ModPackSetup</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Product>SP2 Mod Pack</Product>
     <AssemblyTitle>SP2 Mod Pack Setup</AssemblyTitle>
     <ApplicationManifest>app.manifest</ApplicationManifest>
