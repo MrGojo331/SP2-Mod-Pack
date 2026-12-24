@@ -19,7 +19,9 @@ namespace SP2Avionics
     /// </summary>
     internal static class WeaponPatches
     {
-        public static bool Enabled = true;
+        /// <summary>Switched on in the settings, and in single player.</summary>
+        public static bool Enabled { get => _enabled && !Shared.Multiplayer; set => _enabled = value; }
+        private static bool _enabled = true;
         public static Radar Radar;
         public static Func<AircraftScript> PlayerAircraft;
 

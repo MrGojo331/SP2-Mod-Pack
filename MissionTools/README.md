@@ -5,7 +5,7 @@ A sandbox mod menu for SimplePlanes 2: spawn aircraft and ground units, build fo
 ## Install
 Run **SP2ModPack-Setup.exe** and tick this mod, or copy this folder into `BepInEx/plugins/` in the game folder (BepInEx 5 and **SP2 Mod Core** are needed too).
 
-Single-player only: it switches itself off when another player is in the session.
+**Single-player only.** It switches itself off in any online session, whether you host or join, even before anyone else arrives. Anything you spawned is removed and all cheats are switched off.
 
 Settings: `BepInEx/config/sp2.missiontools.cfg`. Keys: **Numpad Enter** (mod menu), **Caps Lock** (mod menu on the Loadout page), **Delete** (wingman radio).
 

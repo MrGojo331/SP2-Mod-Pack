@@ -93,7 +93,7 @@ namespace SP2Avionics
             // know (the player's radar, missile seekers, SAMs) use the aspect-dependent RCS from Rcs instead.
             private static void Postfix(PlayerTarget __instance, SignatureType signatureType, ref float __result)
             {
-                if (signatureType != SignatureType.Radar) return;
+                if (signatureType != SignatureType.Radar || Shared.Multiplayer) return;
                 try
                 {
                     if (IsPlayerTarget(__instance)) { if (Factor < 0.999f && !Jamming.PlayerJamming) __result *= Factor; }

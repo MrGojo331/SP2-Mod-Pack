@@ -50,7 +50,7 @@ namespace SP2Avionics
         /// <summary>The local player's aircraft; null in multiplayer (the mods are single-player only) or when not flying.</summary>
         public static AircraftScript Player { get { Refresh(); return _player; } }
 
-        /// <summary>Other people are in the session: every mod switches itself off.</summary>
+        /// <summary>An online session (hosting or joined, even with nobody else in it yet): the gameplay mods are switched off.</summary>
         public static bool Multiplayer { get { Refresh(); return _multiplayer; } }
 
         private static void Refresh()
@@ -63,11 +63,23 @@ namespace SP2Avionics
             {
                 FlightSceneScript fs = FlightSceneScript.Instance;
                 if (fs == null) return;
+                if (Online()) { _multiplayer = true; return; }
                 foreach (FlightScenePlayer p in fs.AllPlayers)
                     if (p != null && !p.IsLocal) { _multiplayer = true; return; }
                 _player = fs.LocalPlayer?.Aircraft;
             }
             catch { _player = null; }
+        }
+
+        /// <summary>In a lobby, connected to someone else's game, or someone is connected to ours. (The flight UI's own
+        /// MultiplayerState can't be used: a single-player flight runs on a local server and also reads as "Server".)</summary>
+        private static bool Online()
+        {
+            NetworkGameManager net = Assets.Scripts.Game.Instance?.NetworkGameManager;
+            if (net == null) return false;
+            if (net.SteamLobbyManager != null && net.SteamLobbyManager.IsInLobby) return true;
+            if (net.RemotePlayers != null && net.RemotePlayers.Count > 0) return true;
+            return net.NetworkManager != null && net.NetworkManager.IsClientStarted && !net.NetworkManager.IsServerStarted;
         }
 
         /// <summary>The aircraft behind a radar / registry target, or null for ground targets.</summary>

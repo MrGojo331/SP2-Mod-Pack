@@ -56,6 +56,7 @@ namespace SP2Avionics
 
             private static void Postfix(AircraftControls __instance)
             {
+                if (Shared.Multiplayer) return;     // single player only
                 if (Autopilot != null)
                 {
                     try { if (IsPlayer(__instance) && Autopilot(__instance)) return; }

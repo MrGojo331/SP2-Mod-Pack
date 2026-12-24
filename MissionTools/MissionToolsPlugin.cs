@@ -64,9 +64,13 @@ namespace SP2Avionics
             Logger.LogInfo($"{PluginName} {Version} loaded. Keys: menu {_keyPlacer.Value}, loadout {_keyLoadout.Value}, radio {_keyRadio.Value}");
         }
 
+        private bool _wasMultiplayer;
+
         private void Update()
         {
             bool mp = Shared.Multiplayer;
+            if (mp && !_wasMultiplayer) _guard.Run("leave single player", () => _placer.LeaveSinglePlayer());
+            _wasMultiplayer = mp;
             AircraftScript ac = Shared.Player;
             if (ac != _ac) { _placer.Loadout.Close(); if (ac == null) _guard.Run("sandbox reset", () => _placer.Sandbox.ResetWorldTweaks()); }
             _ac = ac;

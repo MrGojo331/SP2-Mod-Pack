@@ -34,6 +34,7 @@ namespace SP2Avionics
         public const string BoomCraftId = "__sp2avBoomTanker__.xml";
         private AiCsFuelTanker _boomCs;
         private AircraftScript _boomAc;
+        private AiControlledAircraftScript _boomAi;
         private readonly List<Rigidbody> _boomBodies = new List<Rigidbody>();
         private bool _isBoom;                 // the tanker we are working with refuels by boom: use a receptacle on the spine
         public bool IsBoom => _isBoom;
@@ -90,6 +91,15 @@ namespace SP2Avionics
         public bool HasTanker => _drogue != null && _tanker != null;
         public float TankerSpeed => _tanker != null ? _tanker.AirSpeed : 0f;
         private Vector3 _fwdT, _rightT;
+
+        /// <summary>The session went online: hand the stick back and take the mod's tanker away.</summary>
+        public void LeaveSinglePlayer()
+        {
+            Disengage(null);
+            try { if (_boomAi != null) AiManagerScript.Instance?.DespawnAircraft(_boomAi, 0f); }
+            catch (Exception ex) { ModLog.LogOnce("boom tanker removal", ex); }
+            _boomAi = null; _boomAc = null; _boomCs = null;
+        }
 
         // ------------------------------------------------------------------ key
         public void KeyPressed(AircraftScript ac)
@@ -228,6 +238,8 @@ namespace SP2Avionics
                     cs.TargetSpeed = BoomThrottleSpeed();
                     ai.SetAiControlSystem(cs);
                     _boomCs = cs;
+                    _boomAi = ai;
+                    if (Shared.Multiplayer) { LeaveSinglePlayer(); return; }
                     _boomAc = ai.AiAircraftScript; _boomBodies.Clear();
                     ModLog.Log?.LogInfo($"Refuel: boom tanker spawned ({ias:0} m/s IAS).");
                 }

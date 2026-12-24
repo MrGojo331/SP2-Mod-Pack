@@ -19,7 +19,7 @@ A BepInEx 5 plugin for any aircraft you fly in single-player. Part of the SP2 Mo
 ## Install
 Run **SP2ModPack-Setup.exe** and tick this mod, or copy this folder into `BepInEx/plugins/` in the game folder (BepInEx 5 and **SP2 Mod Core** are needed too).
 
-Single-player only: it switches itself off when another player is in the session.
+**Single-player only.** It switches itself off in any online session, whether you host or join, even before anyone else arrives.
 
 ## Keys (change them in `BepInEx/config/sp2.avionics.cfg`)
 
@@ -106,7 +106,7 @@ Some crafts have no MFD parts. Their screens are text labels framed by two colum
 - The HUD is drawn on the plane's own HUD combiner glass: a transparent part whose name contains "HUD" (the stock Adder has one). The glass gets a faint green tint, and the symbology stays lined up with the outside world as you move your head, like a real collimated HUD. Planes without a HUD glass get a virtual one. Settings: `[HUD] UseCockpitHudGlass`, `GlassTint`, `GlassPartName`.
 - The HUD appears only when the camera is in the cockpit (F1). The game's own HUD still shows underneath, so some readouts may overlap.
 
-- **Single-player only.** The plugin switches itself off when another player is in the session.
+- **Single-player only.** In an online session everything is off, including the radar signature, stealth and jamming rules.
 - **IR missiles** don't show on the RWR until they are fired. That matches the game: only radar seekers send a warning while they are locking.
 - **Missile locking is the game's own.** Select a target and a missile, keep the target inside the seeker cone, and the lock builds automatically. You can fire once it's locked. Countermeasures can break a lock. The mod only displays locks.
 - **Terrain map:** set `[Map] ShowTerrain = false` to turn it off, or raise `TerrainRefreshSeconds` if it costs FPS.

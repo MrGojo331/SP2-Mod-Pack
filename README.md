@@ -17,7 +17,7 @@ Fighter-jet avionics and sandbox tools for **SimplePlanes 2**: a working radar, 
 | **SP2 Vapour** (experimental) | Vapour cones near Mach 1, clouds over the wings, wingtip trails |
 | **SP2 Mod Core** | Shared code the others need. Installed automatically |
 
-They work with stock and custom jets, in **single-player**. They switch themselves off when another player joins, except SP2 Graphics, which also works in multiplayer.
+They work with stock and custom jets, and they are for **single-player only**: they switch themselves off in any online session, whether you host or join. The one exception is SP2 Graphics, which only changes your own picture.
 
 ## Install
 

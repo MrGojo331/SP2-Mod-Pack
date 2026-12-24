@@ -191,6 +191,14 @@ namespace SP2Avionics.Menu
             return n;
         }
 
+        /// <summary>Every cheat off and the world back to normal (the session went online).</summary>
+        public void AllOff()
+        {
+            God = InfiniteFuel = InfiniteAmmo = false;
+            if (_frozen) SetFrozen(false);
+            ResetWorldTweaks();
+        }
+
         /// <summary>Puts everything back when the jet changes or the menu is turned off.</summary>
         public void ResetWorldTweaks()
         {

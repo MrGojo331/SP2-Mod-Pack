@@ -20,7 +20,7 @@ namespace SP2Avionics
     {
         public const string Guid = "sp2.core";
         public const string PluginName = "SP2 Mod Core";
-        public const string Version = "1.2.2";
+        public const string Version = "1.2.3";
 
         private static CorePlugin _self;
         private bool _keysChecked;

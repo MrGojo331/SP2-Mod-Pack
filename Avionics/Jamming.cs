@@ -26,7 +26,9 @@ namespace SP2Avionics
     /// </summary>
     internal static class Jamming
     {
-        public static bool Enabled = true;
+        /// <summary>Switched on in the settings, and in single player.</summary>
+        public static bool Enabled { get => _enabled && !Shared.Multiplayer; set => _enabled = value; }
+        private static bool _enabled = true;
         public static bool PlayerOn;
         public static float BurnAir = 0.35f, BurnGround = 0.5f;
         public static float BreakSemiActive = 0.25f, BreakActive = 0.10f;

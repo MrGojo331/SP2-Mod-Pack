@@ -153,6 +153,17 @@ namespace SP2Avionics.Placer
             catch (Exception ex) { ModLog.LogOnce("placer camera", ex); }
         }
 
+        /// <summary>The session went online: close the menu, switch the cheats off and take away everything that was spawned.</summary>
+        public void LeaveSinglePlayer()
+        {
+            Close();
+            CloseRadio();
+            Sandbox.AllOff();
+            if (_spawned.Count > 0) ModLog.ShowToast("Multiplayer: removed the aircraft and units you spawned", 4f);
+            DeleteWhere(s => true);
+            _groups.Clear();
+        }
+
         public void Update(AircraftScript ac)
         {
             _ac = ac;

@@ -27,7 +27,9 @@ namespace SP2Avionics
     /// </summary>
     internal static class Rcs
     {
-        public static bool Enabled = true;
+        /// <summary>Switched on in the settings, and in single player.</summary>
+        public static bool Enabled { get => _enabled && !Shared.Multiplayer; set => _enabled = value; }
+        private static bool _enabled = true;
         public static bool GroundNotch = true;
         public static float NotchSpeed = 25f;
         /// <summary>Game signature that counts as fighter-sized (the player's radar's reference); shown as 5 m².</summary>

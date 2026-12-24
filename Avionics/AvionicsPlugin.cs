@@ -24,7 +24,7 @@ namespace SP2Avionics
     {
         public const string Guid = "sp2.avionics";
         public const string PluginName = "SP2 Avionics";
-        public const string Version = "1.2.1";
+        public const string Version = "1.2.2";
 
         internal static ManualLogSource Log;
 
@@ -348,6 +348,7 @@ namespace SP2Avionics
             try
             {
                 _multiplayerBlocked = Shared.Multiplayer;
+                if (_multiplayerBlocked) Jamming.PlayerOn = false;
                 AircraftScript ac = Shared.Player;
                 if (ac != _ac) SwitchAircraft(ac);
                 if (!Tripped("full map")) { try { FullMapUpdate(); } catch (Exception ex) { Fault("full map", ex); } }

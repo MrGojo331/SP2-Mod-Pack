@@ -25,7 +25,7 @@ namespace SP2Avionics
     {
         public const string Guid = "sp2.refuel";
         public const string PluginName = "SP2 Air Refuelling";
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
 
         private readonly Refuel _refuel = new Refuel();
         private FaultGuard _guard;
@@ -84,8 +84,13 @@ namespace SP2Avionics
             _guard.Run("refuel assist", () => _refuel.FixedStep());
         }
 
+        private bool _wasMultiplayer;
+
         private void Update()
         {
+            bool mp = Shared.Multiplayer;
+            if (mp && !_wasMultiplayer) _guard.Run("leave single player", () => _refuel.LeaveSinglePlayer());
+            _wasMultiplayer = mp;
             _ac = Shared.Player;
             if (_ac == null) { _guard.Run("refuel", () => _refuel.Update(null)); return; }
             Keyboard kb = Keyboard.current;
