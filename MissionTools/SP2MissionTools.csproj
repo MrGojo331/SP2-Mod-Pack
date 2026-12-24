@@ -3,7 +3,7 @@
     <AssemblyName>SP2MissionTools</AssemblyName>
     <ModId>missiontools</ModId>
     <ModFolder>SP2MissionTools</ModFolder>
-    <InformationalVersion>1.3.0</InformationalVersion> <!-- shown by the installer; keep equal to the plugin's Version -->
+    <InformationalVersion>1.3.1</InformationalVersion> <!-- shown by the installer; keep equal to the plugin's Version -->
   </PropertyGroup>
   <Import Project="..\Mods.props" />
 </Project>

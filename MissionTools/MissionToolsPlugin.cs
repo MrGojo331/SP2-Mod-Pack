@@ -27,7 +27,7 @@ namespace SP2Avionics
     {
         public const string Guid = "sp2.missiontools";
         public const string PluginName = "SP2 Mod Menu";
-        public const string Version = "1.3.0";
+        public const string Version = "1.3.1";
 
         private readonly Placer.VehiclePlacer _placer = new Placer.VehiclePlacer();
         private FaultGuard _guard;

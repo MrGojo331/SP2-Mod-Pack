@@ -238,7 +238,9 @@ namespace SP2Avionics.Placer
                     break;
                 case 8:
                 {
-                    Vector3 centre = Utility.ConvertFloatingOriginToAbsolutePosition(_ac.Position);
+                    Vector3 at = _ac.Position;
+                    at.y = Mathf.Max(at.y, Formations.ClearHeight(at, OrbitRadius, 200f));   // not into the hills, or the runway if you are on it
+                    Vector3 centre = Utility.ConvertFloatingOriginToAbsolutePosition(at);
                     foreach (Spawned s in to) Orbit(s, centre);
                     Radio(who, $"{who}, orbiting your position");
                     break;

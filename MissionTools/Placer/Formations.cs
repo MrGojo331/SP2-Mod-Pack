@@ -2,11 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Assets.Scripts;
 using Assets.Scripts.Craft;
 using Assets.Scripts.Flight.AI.ControlFunctions;
 using Assets.Scripts.Flight.AI.ControlSystems;
 using BepInEx;
 using UnityEngine;
+using Utility = Assets.Scripts.Utility;
 
 namespace SP2Avionics.Placer
 {
@@ -112,6 +114,37 @@ namespace SP2Avionics.Placer
             if (f.sqrMagnitude < 0.001f) f = Vector3.forward;
             return Quaternion.LookRotation(f.normalized, Vector3.up);
         }
+
+        // ---------------------------------------------------------------- keeping AI jets out of the ground
+        private const int GroundMask = 9441296;   // sea, roads, land and carrier decks (never aircraft): what the game itself measures height above ground with
+        public const float HoldRadius = 3000f, HoldSpeed = 160f, Clearance = 80f;
+
+        /// <summary>Height of the land or sea under a point (floating-origin world).</summary>
+        public static float? GroundBelow(Vector3 p) =>
+            Physics.Raycast(new Vector3(p.x, p.y + 10000f, p.z), Vector3.down, out RaycastHit h, 40000f, GroundMask, QueryTriggerInteraction.Ignore) ? h.point.y : (float?)null;
+
+        /// <summary>
+        /// Is this leader on the ground, taking off or landing? Wingmen can't fly a slot there, so they circle overhead.
+        /// Pass the previous answer: it takes a real climb-out to say no, and a real landing to say yes again.
+        /// </summary>
+        public static bool IsGrounded(AircraftScript ac, bool was)
+        {
+            float agl = ac.AltitudeAgl, v = ac.Velocity.magnitude;
+            return was ? !(agl > 150f || (agl > 30f && v > 110f)) : agl < 60f && v < 90f;
+        }
+
+        /// <summary>A height (floating-origin world) that clears everything on and around a circle by the given margin.</summary>
+        public static float ClearHeight(Vector3 centre, float radius, float margin)
+        {
+            float top = GroundBelow(centre) ?? centre.y;
+            for (int ring = 1; ring <= 3; ring++)
+                for (int i = 0; i < 16; i++)
+                {
+                    float a = i / 16f * Mathf.PI * 2f, r = radius * ring * 0.5f;    // half, on and one and a half times the circle
+                    top = Mathf.Max(top, GroundBelow(centre + new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r)) ?? top);
+                }
+            return top + margin;
+        }
     }
 
     /// <summary>
@@ -121,7 +154,47 @@ namespace SP2Avionics.Placer
     {
         public Func<AircraftScript> Leader;
         public Vector3 Offset;
+        public int Slot;                       // spreads the wingmen in height while they circle
         private float _throttle = 0.7f;
+        private bool? _holding;                // the leader is on the ground: circle overhead
+        private float _holdAbsY, _floorAt, _floor = float.MinValue;
+
+        /// <summary>Circling overhead until the leader is flying (and again once it has landed).</summary>
+        private bool Holding(AircraftScript l)
+        {
+            bool now = Formations.IsGrounded(l, _holding ?? true);
+            if (now && _holding != true)
+                _holdAbsY = Utility.ConvertFloatingOriginToAbsolutePosition(new Vector3(0f, Formations.ClearHeight(l.Position, Formations.HoldRadius, 500f + 60f * Slot), 0f)).y;
+            _holding = now;
+            return now;
+        }
+
+        /// <summary>Raises a steering point so the way there stays clear of the ground.</summary>
+        private Vector3 AboveGround(Vector3 to, AircraftScript me)
+        {
+            if (Time.time >= _floorAt)
+            {
+                _floorAt = Time.time + 0.2f;
+                _floor = float.MinValue;
+                foreach (float seconds in LookAhead)
+                    _floor = Mathf.Max(_floor, Formations.GroundBelow(me.Position + me.Velocity * seconds) ?? _floor);
+                _floor = Mathf.Max(_floor, Formations.GroundBelow(to) ?? _floor);
+            }
+            to.y = Mathf.Max(to.y, _floor + Formations.Clearance);
+            return to;
+        }
+
+        private static readonly float[] LookAhead = { 0f, 2f, 4f, 7f };
+
+        /// <summary>A point ahead on the circle around the leader.</summary>
+        private Vector3 HoldPoint(AircraftScript me, AircraftScript l)
+        {
+            Vector3 c = l.Position, rel = me.Position - c;
+            rel.y = 0f;
+            float a = (rel.sqrMagnitude < 1f ? 0f : Mathf.Atan2(rel.x, rel.z)) + 0.5f;
+            float y = Utility.ConvertAbsoluteToFloatingOriginPosition(new Vector3(0f, _holdAbsY, 0f)).y;
+            return new Vector3(c.x + Mathf.Sin(a) * Formations.HoldRadius, y, c.z + Mathf.Cos(a) * Formations.HoldRadius);
+        }
 
         /// <summary>Where the wingman should be right now (floating-origin world), or null with no leader.</summary>
         public Vector3? SlotPosition()
@@ -137,12 +210,13 @@ namespace SP2Avionics.Placer
             AircraftScript me = AiControlledAircraft?.AiAircraftScript;
             AircraftScript l = Leader?.Invoke();
             if (l == null || me == null)
-                return me != null ? me.Position + Formations.LevelFrame(me) * Vector3.forward * 2000f : Vector3.zero;
+                return me != null ? AboveGround(me.Position + Formations.LevelFrame(me) * Vector3.forward * 2000f, me) : Vector3.zero;
+            if (Holding(l)) return AboveGround(HoldPoint(me, l), me);
             Quaternion frame = Formations.LevelFrame(l);
             Vector3 slot = l.Position + frame * Offset;
             float lead = Mathf.Clamp(l.Velocity.magnitude * 3f, 400f, 1500f);
             Vector3 vel = l.Velocity;
-            return slot + frame * Vector3.forward * lead + new Vector3(0f, vel.y * 3f, 0f);
+            return AboveGround(slot + frame * Vector3.forward * lead + new Vector3(0f, vel.y * 3f, 0f), me);
         }
 
         public override float GetThrottle()
@@ -150,6 +224,8 @@ namespace SP2Avionics.Placer
             AircraftScript me = AiControlledAircraft?.AiAircraftScript;
             AircraftScript l = Leader?.Invoke();
             if (me == null || l == null) return base.GetThrottle();
+            if (_holding == true)
+                return _throttle = Mathf.MoveTowards(_throttle, Mathf.Clamp01(0.6f + (Formations.HoldSpeed - me.Velocity.magnitude) * 0.02f), Time.deltaTime * 1.5f);
             Quaternion frame = Formations.LevelFrame(l);
             Vector3 fwd = frame * Vector3.forward;
             Vector3 slot = l.Position + frame * Offset;
@@ -166,6 +242,7 @@ namespace SP2Avionics.Placer
             AircraftScript l = Leader?.Invoke();
             AircraftScript me = AiControlledAircraft?.AiAircraftScript;
             if (l == null || me == null) return base.GetBrake();
+            if (_holding == true) return me.Velocity.magnitude > Formations.HoldSpeed + 60f ? 1f : 0f;
             Quaternion frame = Formations.LevelFrame(l);
             float behind = Vector3.Dot(l.Position + frame * Offset - me.Position, frame * Vector3.forward);
             return behind < -120f ? 1f : 0f;

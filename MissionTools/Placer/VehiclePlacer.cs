@@ -271,11 +271,19 @@ namespace SP2Avionics.Placer
             Quaternion frame;
             Vector3 origin;
             float speed;
-            if (onMe)
+            bool waitAbove = onMe && Formations.IsGrounded(_ac, true);   // on the ground or just taking off: start overhead, join once airborne
+            if (waitAbove)
             {
                 frame = Formations.LevelFrame(_ac);
                 origin = _ac.Position;
-                speed = Mathf.Max(60f, _ac.Velocity.magnitude);
+                origin.y = Formations.ClearHeight(origin, Formations.HoldRadius, 500f);
+                speed = Formations.HoldSpeed;
+            }
+            else if (onMe)
+            {
+                frame = Formations.LevelFrame(_ac);
+                origin = _ac.Position;
+                speed = Mathf.Max(110f, _ac.Velocity.magnitude);     // enough to stay in the air
             }
             else
             {
@@ -290,6 +298,9 @@ namespace SP2Avionics.Placer
             {
                 Vector3 offset = f.Offset(i, _airSpacing);
                 Vector3 world = origin + frame * offset;
+                if (waitAbove) world.y = origin.y + 60f * i;
+                float? ground = Formations.GroundBelow(world);
+                if (ground.HasValue) world.y = Mathf.Max(world.y, ground.Value + Formations.Clearance);   // never inside a hill
                 Vector3 abs = Utility.ConvertFloatingOriginToAbsolutePosition(world);
                 bool wingman = hold && (onMe || i > 0);
                 var rec = new Spawned { Name = _craft.Name, Air = true, Friendly = friendly, SpawnTime = Time.time, Group = grp, Slot = i };
@@ -333,7 +344,12 @@ namespace SP2Avionics.Placer
                 }
             }
             if (grp.Members.Count > 1 || onMe) _groups.Add(grp);
-            Status($"Spawned {spawnedCount}x {_craft.Name} in {f.Name} ({(_enemy ? "enemy" : "friendly")}, {behaviour}{(onMe ? ", on your wing" : hold ? ", holding formation" : "")})");
+            if (waitAbove && spawnedCount > 0)
+            {
+                Status($"{spawnedCount}x {_craft.Name} circling above you. They join up once you are airborne");
+                ModLog.ShowToast("Wingmen are circling above you. They join up once you are airborne", 5f);
+            }
+            else Status($"Spawned {spawnedCount}x {_craft.Name} in {f.Name} ({(_enemy ? "enemy" : "friendly")}, {behaviour}{(onMe ? ", on your wing" : hold ? ", holding formation" : "")})");
         }
 
         // ---------------------------------------------------------------- formation flying
@@ -343,7 +359,7 @@ namespace SP2Avionics.Placer
         private void JoinFormation(Spawned rec, Group grp, Vector3 offset)
         {
             if (rec.Ai == null) return;
-            var cs = new FormationCs { Leader = () => grp.Broken ? null : LeaderOf(grp), Offset = offset };
+            var cs = new FormationCs { Leader = () => grp.Broken ? null : LeaderOf(grp), Offset = offset, Slot = rec.Slot };
             rec.Ai.SetAiControlSystem(cs);
             rec.Cs = cs;
         }
